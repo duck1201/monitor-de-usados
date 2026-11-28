@@ -1,0 +1,7 @@
+# Third-party public client tokens (RUM/analytics) that the sites ship to
+# every browser, found in saved pages before they were redacted to
+# "REDACTED". Exact fingerprints only: any new finding still fails CI.
+# Approved by the owner on 28/11/2026.
+c00baccdc166b67be761d19ef19477c8b0e784af:testdata/pages/kabum_produto.html:generic-api-key:239
+c00baccdc166b67be761d19ef19477c8b0e784af:testdata/pages/olx_busca.html:generic-api-key:2
+c00baccdc166b67be761d19ef19477c8b0e784af:testdata/pages/terabyte_produto.html:generic-api-key:3803
