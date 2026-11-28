@@ -1,0 +1,17 @@
+# segredos e dados locais: nunca versionar
+.env
+.env.*
+!.env.example
+config.yaml
+data/
+dados/
+*.db
+*.db-*
+*.log
+
+# build
+/usados
+/dist/
+*.exe
+*.test
+*.out
