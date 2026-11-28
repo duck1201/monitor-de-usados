@@ -42,19 +42,16 @@ público. Ele é apagado quando a etapa 2 fecha.
 
 ## Encerramento na VM
 
-Feito em 28/11/2026: os dados da VM foram copiados para um backup local do
-dono, fora de qualquer repositório, com checksums conferidos
-(`integrity_check` ok; 21.688 anúncios e 6 produtos, até 15/10/2026).
+Concluído em 28/11/2026:
 
-Pendente, com confirmação do dono:
-
-1. Desligar o deploy automático do repositório antigo (variável
-   `DEPLOY_ATIVO`), para um merge esquecido não recriar a instalação.
-2. Remover da VM os contêineres, a rede `monitor-olx_default` e as três
-   imagens `monitor-olx:*` (~700 MB cada).
-3. Remover a pasta da instalação antiga na VM, `dados/` incluído. A skill
-   `vm-producao` do legado proíbe o agente de apagar `dados/`, então esse
-   passo é do dono.
-4. Os segredos do Discord (token do bot, URL do webhook) estavam no `.env`
-   da instalação antiga e somem com ela. O projeto novo usa um bot e um
-   webhook novos, ou o dono copia os valores antes, sem passar pelo agente.
+1. Os dados da VM foram copiados para um backup local do dono, fora de
+   qualquer repositório, com checksums conferidos (`integrity_check` ok;
+   21.688 anúncios e 6 produtos, até 15/10/2026).
+2. O deploy automático do repositório antigo foi desligado (variável
+   `DEPLOY_ATIVO` apagada), para um merge esquecido não recriar a
+   instalação.
+3. Os contêineres, a rede e as três imagens do legado foram removidos da
+   VM. Os contêineres dos outros projetos não foram tocados.
+4. A pasta da instalação antiga foi apagada pelo dono, `dados/` incluído.
+5. Os segredos do Discord do legado sumiram com ela. O projeto novo usa um
+   bot e um webhook novos.

@@ -93,9 +93,8 @@ anotado), e um barrado aparece em `/barrados`.
 
 ## Encerramento do legado
 
-- Dados da VM copiados em 28/11/2026 para um backup local do dono, fora de
-  qualquer repositório, com checksums conferidos.
-- Remoção da instalação antiga na VM e desligamento do deploy automático do
-  repositório antigo: ver [migração](migracao.md).
+- Feito em 28/11/2026: dados da VM copiados para um backup local do dono,
+  instalação antiga removida da VM e deploy automático do repositório
+  antigo desligado. Detalhes em [migração](migracao.md).
 - O repositório antigo vira privado e arquivado depois da etapa 2 (ele é o
   oráculo do teste dourado).
