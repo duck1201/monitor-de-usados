@@ -34,6 +34,15 @@ juiz e o consultor).
 **Pronto quando:** um `usados run --config config.yaml` alerta no Discord um
 anúncio real novo, e os testes do leitor passam sobre páginas reais salvas.
 
+**Situação em 28/11/2026:** código pronto nos PRs #1 a #6. Os testes do
+leitor passam sobre páginas reais, e uma rodada ao vivo contra a OLX, da
+rede de casa, viu 50 anúncios e semeou a busca.
+
+**Pendente de verificação manual:** o alerta real no Discord. Falta rodar com
+o webhook novo do dono e esperar um anúncio novo depois da semeadura. Nenhum
+teste automatizado alcança o Discord real nem a OLX ao vivo. A OLX ao vivo a
+partir da VM fica para a etapa 5.
+
 ### 2. Preço de referência e fórmula
 
 - Leitores de KaBuM, Terabyte, Zoom, Buscapé e Promotech, em cadeia, uma

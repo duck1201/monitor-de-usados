@@ -3,11 +3,12 @@
 Vigia anúncios de hardware usado, compara com o preço de mercado e com o
 preço de novo no varejo, e avisa quando aparece um bom negócio.
 
-> **Estado: em construção (etapa 1).** Já existem o binário, o banco com
-> migrações e o `/health`; ainda não coleta nem alerta. Este repositório
-> nasce da reescrita em Go de um projeto anterior em Python, que foi
-> abandonado por não entregar retorno. O plano está em
-> [docs/plano.md](docs/plano.md).
+> **Estado: etapa 1 (modo arquivo).** Já vigia a OLX e alerta no webhook
+> do Discord, mas por um critério provisório: anúncio novo que passa nos
+> filtros, ou até o preço-alvo ([decisão 25](docs/decisoes.md)). A fórmula
+> de bom negócio chega na etapa 2. Este repositório nasce da reescrita em Go
+> de um projeto anterior em Python, que foi abandonado por não entregar
+> retorno. O plano está em [docs/plano.md](docs/plano.md).
 
 ## O que ele faz
 
@@ -34,6 +35,26 @@ ser barrados, sempre com a lista de barrados visível.
 | **arquivo** | `config.yaml` | webhook do Discord ou Telegram | quem quer clonar, editar um arquivo e rodar |
 
 Um binário só (`usados`), um processo só, sem dependências externas.
+
+## Rodar em modo arquivo
+
+Precisa de Go 1.27 ou mais novo.
+
+```bash
+go build -o usados ./cmd/usados
+cp config.example.yaml config.yaml        # edite produtos, buscas e filtros
+export USADOS_DISCORD_WEBHOOK='https://discord.com/api/webhooks/...'
+./usados run --config config.yaml
+```
+
+- A primeira rodada de cada busca é a **semeadura**: ela grava tudo e não
+  alerta nada. Os alertas começam nas rodadas seguintes.
+- O `config.yaml` e o banco (`usados.db`) ficam fora do git.
+- `./usados health` consulta o processo em execução, para o healthcheck do
+  contêiner.
+- O log mostra uma linha por rodada de cada produto e avisa quando algo
+  falha: busca bloqueada, página com formato novo ou filtro com um campo
+  que nenhum anúncio tem.
 
 ## Fontes
 

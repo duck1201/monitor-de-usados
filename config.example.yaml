@@ -1,0 +1,45 @@
+# Exemplo do modo arquivo. Copie para config.yaml (que o git ignora) e edite.
+#
+#   cp config.example.yaml config.yaml
+#   export USADOS_DISCORD_WEBHOOK='https://discord.com/api/webhooks/...'
+#   usados run --config config.yaml
+
+# Caminho do banco SQLite (o acervo de anúncios e os alertas já enviados).
+banco: usados.db
+
+discord:
+  # Prefira a variável USADOS_DISCORD_WEBHOOK: ela vence o que estiver aqui,
+  # e o segredo não fica no arquivo.
+  webhook: ""
+
+# Intervalo do radar: de quanto em quanto tempo a 1ª página de cada busca é
+# lida. Cada produto pode ter o seu. Mínimo de 1m.
+radar: 10m
+
+produtos:
+  - nome: Memória DDR5 32GB+ 6000MHz+
+    # Opcional. Com preço-alvo, só alerta até ele. Sem preço-alvo, alerta
+    # todo anúncio novo que passa nos filtros (critério provisório da
+    # etapa 1, decisão 25 em docs/decisoes.md).
+    preco_alvo: R$ 900
+    # Opcional: trecho de caminho da OLX para buscar só numa região.
+    # regiao: estado-sp/vale-do-paraiba-e-litoral-norte
+    buscas:
+      - memoria ddr5 32gb
+      - ddr5 2x16gb
+    # campo / operador / valor. Operadores: = != >= <= > < contem nao_contem.
+    # Campos: titulo, descricao, texto, preco_centavos, marca, categoria,
+    # municipio, uf, anunciante_profissional, tem_entrega, as medidas tiradas
+    # do texto (hz, mhz, gb, formato_ram, revisao_xeon) e os atributos da
+    # OLX com o rótulo que aparece na tela (tipo_de_tela, condicao, ...).
+    filtros:
+      - {campo: mhz, operador: ">=", valor: "6000"}
+      - {campo: condicao, operador: "!=", valor: "Com defeito ou avarias"}
+
+  - nome: Monitor OLED 240Hz+
+    radar: 15m
+    buscas:
+      - monitor oled 240hz
+    filtros:
+      - {campo: texto, operador: contem, valor: oled}
+      - {campo: hz, operador: ">=", valor: "240"}
