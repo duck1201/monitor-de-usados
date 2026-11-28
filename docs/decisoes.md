@@ -32,6 +32,7 @@ a condição para voltar a valer. A evidência de cada decisão está em
 | 22 | Crawler com níveis `http` e `browser` e escalada automática por host, em pacote interno | degradar em vez de parar, sem configuração manual |
 | 23 | `browser` = chrome-headless-shell, só na imagem `:browser`; a VM roda a `:browser` | é o único que destravou Promotech e Enjoei pela VM |
 | 24 | Sites que só respondem a IP residencial ficam fora da v1 | o dono não tem máquina ligada 24 h, e proxy pago não foi pedido |
+| 25 | **Critério provisório da etapa 1**, até a fórmula chegar na etapa 2. Alerta o anúncio que passa nos filtros e nas regras de produto. Com preço-alvo, o anúncio precisa estar até ele, e vale também o anúncio antigo que cruza o alvo para baixo. Sem preço-alvo, só alerta o anúncio que apareceu depois da semeadura da busca. Realerta por queda e republicação seguem o legado | escolha do dono em 28/11/2026. Sem preço de referência não há bom negócio para calcular. Sem preço-alvo, alertar o acervo antigo despejaria toda a semeadura de uma vez. **Sai** quando a fórmula de [preço](preco.md) entrar |
 
 ## Descartados
 
