@@ -22,6 +22,10 @@ Troque, em todas as ocorrências da página:
 | `zipcode` / `cep` | `00000000` |
 | `userId` | `1` |
 
+Troque também por `REDACTED` os tokens públicos de terceiros que o
+`gitleaks dir testdata/pages` apontar (o `clientToken` de monitoramento,
+por exemplo). O parse não usa nenhum deles.
+
 Leia também a descrição: ela é texto livre do vendedor e pode ter telefone
 ou nome. O teste `TestSavedPagesCarryNoSellerData`, em
 `internal/source/olx`, falha se uma página `olx_*` tiver nome, conta ou CEP
