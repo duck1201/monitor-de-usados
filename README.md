@@ -3,7 +3,8 @@
 Vigia anúncios de hardware usado, compara com o preço de mercado e com o
 preço de novo no varejo, e avisa quando aparece um bom negócio.
 
-> **Estado: planejamento.** Nada foi implementado ainda. Este repositório
+> **Estado: em construção (etapa 1).** Já existem o binário, o banco com
+> migrações e o `/health`; ainda não coleta nem alerta. Este repositório
 > nasce da reescrita em Go de um projeto anterior em Python, que foi
 > abandonado por não entregar retorno. O plano está em
 > [docs/plano.md](docs/plano.md).
