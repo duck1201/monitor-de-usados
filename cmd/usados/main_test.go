@@ -6,6 +6,7 @@ import (
 	"io"
 	"log"
 	"net"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -119,4 +120,29 @@ func listenLocal(t *testing.T) (net.Listener, error) {
 	t.Helper()
 	var lc net.ListenConfig
 	return lc.Listen(context.Background(), "tcp", "127.0.0.1:0")
+}
+
+func TestRunRequiresConfig(t *testing.T) {
+	var errOut bytes.Buffer
+	if code := run(context.Background(), []string{"run"}, io.Discard, &errOut); code != 2 {
+		t.Fatalf("exit = %d, want 2", code)
+	}
+	if !strings.Contains(errOut.String(), "--config") {
+		t.Fatalf("stderr = %q", errOut.String())
+	}
+}
+
+func TestRunRejectsInvalidConfig(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.yaml")
+	if err := os.WriteFile(path, []byte("produtos: []\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("USADOS_DISCORD_WEBHOOK", "")
+	var errOut bytes.Buffer
+	if code := run(context.Background(), []string{"run", "--config", path}, io.Discard, &errOut); code != 1 {
+		t.Fatalf("exit = %d, want 1", code)
+	}
+	if !strings.Contains(errOut.String(), "produtos") {
+		t.Fatalf("stderr = %q", errOut.String())
+	}
 }

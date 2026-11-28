@@ -2,6 +2,8 @@ package hardware
 
 import (
 	"strings"
+
+	"github.com/duck1201/monitor-de-usados/internal/source"
 )
 
 // The scam seal, by rule (legacy selo_golpe.py). A learned scam judge was
@@ -141,6 +143,19 @@ func Scam(title, description string) ScamSeal {
 		ev = append(ev, "recusa o OLX Pay: “"+strings.TrimSpace(m.String())+"”")
 	}
 	return ScamSeal{Suspicious: len(ev) > 0, Evidence: ev}
+}
+
+// Warnings is the alert caveat for l: the scam seal, read on the title and,
+// once the detail page was visited, the description.
+func Warnings(l source.Listing) []string {
+	desc := ""
+	if l.Detail != nil {
+		desc = l.Detail.Description
+	}
+	if s := Scam(l.Title, desc); s.Suspicious {
+		return []string{"possível golpe: " + s.Reason()}
+	}
+	return nil
 }
 
 func truncateRunes(s string, n int) string {

@@ -15,19 +15,27 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/duck1201/monitor-de-usados/internal/config"
+	"github.com/duck1201/monitor-de-usados/internal/crawler"
+	"github.com/duck1201/monitor-de-usados/internal/domain/hardware"
+	"github.com/duck1201/monitor-de-usados/internal/notify/discord"
+	"github.com/duck1201/monitor-de-usados/internal/rules"
+	"github.com/duck1201/monitor-de-usados/internal/scheduler"
+	"github.com/duck1201/monitor-de-usados/internal/source/olx"
 	"github.com/duck1201/monitor-de-usados/internal/storage"
 )
 
 const usage = `usados: avisa quando aparece bom negócio em hardware usado.
 
 Uso:
-  usados run    [--db caminho] [--health-addr endereço]
+  usados run    --config config.yaml [--health-addr endereço]
   usados health [--addr endereço]
   usados help
 
 Comandos:
-  run     abre o banco, aplica as migrações e serve o /health até receber
-          SIGINT ou SIGTERM
+  run     modo arquivo: lê o config.yaml, roda o radar de cada produto e
+          alerta no webhook do Discord; serve o /health até receber SIGINT
+          ou SIGTERM. O webhook pode vir da variável USADOS_DISCORD_WEBHOOK
   health  consulta o /health de um processo em execução; sai com 0 se ele
           responde ok, para o healthcheck do contêiner
 `
@@ -65,14 +73,23 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 func cmdRun(ctx context.Context, args []string, stderr io.Writer) int {
 	fl := flag.NewFlagSet("run", flag.ContinueOnError)
 	fl.SetOutput(stderr)
-	dbPath := fl.String("db", "usados.db", "caminho do banco SQLite")
+	cfgPath := fl.String("config", "", "caminho do config.yaml (modo arquivo)")
 	healthAddr := fl.String("health-addr", defaultHealthAddr, "endereço local do /health")
 	if err := fl.Parse(args); err != nil {
 		return 2
 	}
 	logger := log.New(stderr, "", log.LstdFlags)
+	if *cfgPath == "" {
+		logger.Printf("erro: falta --config; o modo bot ainda não existe (etapa 3)")
+		return 2
+	}
+	cfg, err := config.Load(*cfgPath, nil)
+	if err != nil {
+		logger.Printf("erro: %v", err)
+		return 1
+	}
 
-	db, err := storage.Open(ctx, *dbPath)
+	db, err := storage.Open(ctx, cfg.Database)
 	if err != nil {
 		logger.Printf("erro: %v", err)
 		return 1
@@ -89,7 +106,46 @@ func cmdRun(ctx context.Context, args []string, stderr io.Writer) int {
 		logger.Printf("erro: escutar %s: %v", *healthAddr, err)
 		return 1
 	}
-	return serve(ctx, ln, db, logger)
+	sched, err := newScheduler(cfg, db, logger)
+	if err != nil {
+		logger.Printf("erro: %v", err)
+		return 1
+	}
+	ctx, cancel := context.WithCancel(ctx)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		sched.Run(ctx, cfg.Products)
+	}()
+	noun := "produtos"
+	if len(cfg.Products) == 1 {
+		noun = "produto"
+	}
+	logger.Printf("modo arquivo: %d %s, banco %s", len(cfg.Products), noun, cfg.Database)
+	code := serve(ctx, ln, db, logger)
+	cancel()
+	<-done
+	return code
+}
+
+func newScheduler(cfg config.Config, db *storage.DB, logger *log.Logger) (*scheduler.Scheduler, error) {
+	c, err := crawler.New(crawler.Config{Store: db, Logger: logger})
+	if err != nil {
+		return nil, err
+	}
+	hook, err := discord.New(cfg.Webhook, nil)
+	if err != nil {
+		return nil, err
+	}
+	return &scheduler.Scheduler{
+		Source:    olx.Name,
+		Reader:    olx.New(c),
+		Store:     db,
+		Notifier:  hook,
+		Evaluator: rules.Evaluator{Domain: hardware.Domain{}},
+		Warnings:  hardware.Warnings,
+		Logger:    logger,
+	}, nil
 }
 
 func serve(ctx context.Context, ln net.Listener, db *storage.DB, logger *log.Logger) int {

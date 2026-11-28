@@ -76,7 +76,7 @@ Inspirado nos níveis de fetcher do Scrapling, mas sem Playwright.
 | trabalho | o quê | ritmo padrão |
 |---|---|---|
 | radar | 1ª página de cada busca, mais recentes primeiro | 10 min, com variação; configurável por produto |
-| detalhe | página do anúncio novo que passou nos filtros da busca | assim que entra na fila |
+| detalhe | página do anúncio que vai alertar, para reler os filtros com a descrição e conhecer o vendedor | na mesma rodada do radar, só para quem alertaria |
 | varredura completa | todas as páginas de cada busca, para detectar sumiço | 1×/dia, de madrugada |
 | referência | preço de novo em cada fonte | 1×/dia por fonte |
 
